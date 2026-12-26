@@ -1,0 +1,70 @@
+# Optional lightweight services for NPTEL 106104182 hands-on experiments.
+# All JVM heaps are capped at -Xmx256m for low-RAM laptops.
+# Recommended: start ONE service at a time, e.g.:
+#   docker compose -f setup/docker-compose.yml up -d zookeeper
+#
+# Profiles let you opt into only what you need (or bring up by service name).
+
+services:
+  zookeeper:
+    image: zookeeper:3.9
+    container_name: ccds-zookeeper
+    profiles: ["week03", "all"]
+    restart: unless-stopped
+    ports:
+      - "2181:2181"
+    environment:
+      JVMFLAGS: "-Xms128m -Xmx256m"
+      ZOO_4LW_COMMANDS_WHITELIST: "stat,ruok,mntr,conf"
+    mem_limit: 384m
+    volumes:
+      - zk_data:/data
+      - zk_datalog:/datalog
+
+  cassandra:
+    image: cassandra:4.1
+    container_name: ccds-cassandra
+    profiles: ["week06", "all"]
+    restart: unless-stopped
+    ports:
+      - "9042:9042"
+    environment:
+      MAX_HEAP_SIZE: "256M"
+      HEAP_NEWSIZE: "64M"
+      CASSANDRA_CLUSTER_NAME: "CCDS_Cluster"
+      CASSANDRA_DC: "DC1"
+      CASSANDRA_RACK: "RACK1"
+      CASSANDRA_ENDPOINT_SNITCH: "GossipingPropertyFileSnitch"
+      JVM_OPTS: "-Xms128m -Xmx256m"
+    mem_limit: 768m
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: ccds-kafka
+    profiles: ["week08", "all"]
+    restart: unless-stopped
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://localhost:9092"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@localhost:9093"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_HEAP_OPTS: "-Xms128m -Xmx256m"
+    mem_limit: 512m
+    volumes:
+      - kafka_data:/tmp/kraft-combined-logs
+
+volumes:
+  zk_data:
+  zk_datalog:
+  cassandra_data:
+  kafka_data:

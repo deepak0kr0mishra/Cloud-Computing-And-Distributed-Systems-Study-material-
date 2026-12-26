@@ -1,0 +1,9 @@
+# Minimal Python dependencies for NPTEL 106104182 (Cloud Computing & Distributed Systems)
+# Most labs use Python 3 standard library only (multiprocessing, socket, threading, hashlib, math).
+
+networkx>=3.2
+matplotlib>=3.8
+numpy>=1.26
+
+# Optional (uncomment if you have OpenJDK 17 installed and want real local PySpark for Week 8):
+# pyspark>=3.5.0
