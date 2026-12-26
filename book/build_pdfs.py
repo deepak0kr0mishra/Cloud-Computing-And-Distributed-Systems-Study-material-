@@ -684,6 +684,30 @@ def render_pdf(html_doc: str, output_pdf: Path) -> None:
             f"file://{tmp_path}",
         ]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+        # Normalize with Ghostscript to strip Skia's tagged structure tree and flatten /Pages
+        # so strict viewers (including GitHub's inline PDF viewer) render every page cleanly.
+        clean_pdf = output_pdf.with_suffix(".clean.pdf")
+        subprocess.run(
+            [
+                "gs",
+                "-q",
+                "-dNOPAUSE",
+                "-dBATCH",
+                "-dSAFER",
+                "-sDEVICE=pdfwrite",
+                "-dCompatibilityLevel=1.4",
+                "-dPDFSETTINGS=/prepress",
+                "-dEmbedAllFonts=true",
+                "-dSubsetFonts=true",
+                f"-sOutputFile={clean_pdf}",
+                str(output_pdf),
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        clean_pdf.replace(output_pdf)
     finally:
         tmp_path.unlink(missing_ok=True)
 
