@@ -428,6 +428,8 @@ TEX_SYMBOLS = [
     (r"\to", "→"),
     (r"\subseteq", "⊆"),
     (r"\subset", "⊂"),
+    (r"\cap", "∩"),
+    (r"\cup", "∪"),
     (r"\emptyset", "∅"),
     (r"\varnothing", "∅"),
     (r"\parallel", "∥"),
@@ -477,33 +479,91 @@ TEX_SYMBOLS = [
 ]
 
 
+def _extract_braced(s: str, start: int) -> Tuple[str, int]:
+    """Read a balanced {...} group starting at s[start] == '{'."""
+    depth = 0
+    for idx in range(start, len(s)):
+        if s[idx] == "{":
+            depth += 1
+        elif s[idx] == "}":
+            depth -= 1
+            if depth == 0:
+                return s[start + 1 : idx], idx + 1
+    return s[start + 1 :], len(s)
+
+
+def _replace_cmd_1arg(s: str, cmd: str, fmt) -> str:
+    """Replace balanced \\cmd{arg} recursively."""
+    out = []
+    i = 0
+    token = "\\" + cmd + "{"
+    while i < len(s):
+        pos = s.find(token, i)
+        if pos == -1:
+            out.append(s[i:])
+            break
+        out.append(s[i:pos])
+        arg, end = _extract_braced(s, pos + len(token) - 1)
+        out.append(fmt(_replace_cmd_1arg(arg, cmd, fmt)))
+        i = end
+    return "".join(out)
+
+
+def _replace_frac(s: str) -> str:
+    """Replace balanced \\frac{num}{den} recursively."""
+    out = []
+    i = 0
+    token = r"\frac{"
+    while i < len(s):
+        pos = s.find(token, i)
+        if pos == -1:
+            out.append(s[i:])
+            break
+        out.append(s[i:pos])
+        num, after_num = _extract_braced(s, pos + len(token) - 1)
+        while after_num < len(s) and s[after_num] == " ":
+            after_num += 1
+        if after_num < len(s) and s[after_num] == "{":
+            den, end = _extract_braced(s, after_num)
+            num_h = _replace_frac(num)
+            den_h = _replace_frac(den)
+            out.append(f'<span class="frac"><span class="num">{num_h}</span><span class="den">{den_h}</span></span>')
+            i = end
+        else:
+            out.append(num)
+            i = after_num
+    return "".join(out)
+
+
 def _render_latex_expr(expr: str) -> str:
-    """Convert common inline/display LaTeX math to clean HTML + Unicode."""
+    """Convert common inline/display LaTeX math to clean HTML + Unicode (zero leaked commands)."""
     s = expr.strip()
 
-    # Unwrap \text{...}, \mathrm{...}, \mathbf{...}
-    for _ in range(3):
-        s = re.sub(r"\\(?:text|mathrm|mathbf|emph|texttt)\{([^{}]*)\}", r"\1", s)
+    # Replace LaTeX thousands-separator braces {,} -> ,
+    s = s.replace("{,}", ",")
 
-    # \frac{a}{b} -> visual fraction (repeat for simple nesting)
-    for _ in range(3):
-        s = re.sub(
-            r"\\frac\{([^{}]*)\}\{([^{}]*)\}",
-            r'<span class="frac"><span class="num">\1</span><span class="den">\2</span></span>',
-            s,
-        )
+    # Replace \left / \right first
+    s = s.replace(r"\left", "").replace(r"\right", "")
 
-    # \sqrt{x} -> √(x)
-    s = re.sub(r"\\sqrt\{([^{}]*)\}", r"√(\1)", s)
+    # Unwrap \mathbf{...} as bold HTML, and \text/\mathrm/\emph/\texttt as plain text (brace-aware!)
+    for _ in range(3):
+        s = _replace_cmd_1arg(s, "mathbf", lambda a: f"<strong>{a}</strong>")
+        s = _replace_cmd_1arg(s, "text", lambda a: a)
+        s = _replace_cmd_1arg(s, "mathrm", lambda a: a)
+        s = _replace_cmd_1arg(s, "emph", lambda a: f"<em>{a}</em>")
+        s = _replace_cmd_1arg(s, "texttt", lambda a: f"<code>{a}</code>")
+
+    # Convert \frac{num}{den} (brace-aware so nested 2^{\ell-1}+1 works!)
+    s = _replace_frac(s)
+
+    # Convert \sqrt{x} (brace-aware)
+    s = _replace_cmd_1arg(s, "sqrt", lambda a: f"√({a})")
 
     # Superscripts/subscripts with braces
     s = re.sub(r"\^\{([^{}]*)\}", r"<sup>\1</sup>", s)
     s = re.sub(r"_\{([^{}]*)\}", r"<sub>\1</sub>", s)
     s = re.sub(r"\^([A-Za-z0-9ℓ+\-])", r"<sup>\1</sup>", s)
     s = re.sub(r"_([A-Za-z0-9ℓ])", r"<sub>\1</sub>", s)
-
-    # Handle \left / \right
-    s = s.replace(r"\left", "").replace(r"\right", "")
 
     for k, v in TEX_SYMBOLS:
         s = s.replace(k, v)
