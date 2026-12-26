@@ -4,6 +4,8 @@
 **Goal:** 100/100 in Assignment + Final Proctored Exam  
 **Platform:** Ubuntu Linux (Lightweight Python-first labs + optional Docker services)
 
+> **New here or feeling overwhelmed?** Open **[START_HERE.md](START_HERE.md)** for the plain-English, checkbox-by-checkbox study path (what to read, which lab command to run, and what to practice in exact order).
+
 ---
 
 ## Workspace Structure
