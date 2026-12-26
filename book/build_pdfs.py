@@ -325,6 +325,95 @@ blockquote h3 {
   font-size: 10pt;
 }
 
+.week-banner {
+  background: linear-gradient(120deg, #1b365d 0%, #2b5876 100%);
+  color: #ffffff;
+  padding: 12px 16px;
+  border-radius: 5px;
+  margin: 0 0 12px 0;
+  page-break-after: avoid;
+}
+.week-banner .wk-tag {
+  font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #93c5fd;
+}
+.week-banner .wk-title {
+  font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+  font-size: 15.5pt;
+  font-weight: 800;
+  margin: 3px 0 0 0;
+  color: #ffffff;
+}
+
+.cheatsheet-card {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 1pt solid #94a3b8;
+  border-top: 3.5pt solid #1d4ed8;
+  border-radius: 4px;
+  page-break-inside: avoid;
+}
+.cheatsheet-card .card-label {
+  font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+  font-size: 8pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #1d4ed8;
+  margin-bottom: 6px;
+}
+
+.lab-card {
+  margin: 12px 0;
+  padding: 10px 14px;
+  background: #fffbeb;
+  border: 0.9pt solid #fcd34d;
+  border-left: 4pt solid #d97706;
+  border-radius: 4px;
+  page-break-inside: avoid;
+}
+.lab-card .card-label {
+  font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+  font-size: 8pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #b45309;
+  margin-bottom: 6px;
+}
+
+.companion-guide {
+  margin: 8px 0 12px 0;
+  padding: 10px 14px;
+  background: #eff6ff;
+  border: 0.8pt solid #93c5fd;
+  border-radius: 4px;
+  font-size: 9.2pt;
+  page-break-inside: avoid;
+}
+
+.toc-grid {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+  font-size: 8.6pt;
+}
+.toc-grid th {
+  background: #1e3a5f;
+  color: #ffffff;
+  padding: 6px 8px;
+}
+.toc-grid td {
+  padding: 5.5px 8px;
+  border: 0.5pt solid #cbd5e1;
+}
+
 hr { border: none; border-top: 0.6pt solid #cbd5e1; margin: 10px 0; }
 """
 
@@ -637,12 +726,146 @@ def build_pyq_bank() -> None:
     render_pdf(wrap_doc("CCDS 106104182 PYQ Bank", "\n".join(parts)), BOOK_DIR / "CCDS_106104182_PYQ_Bank_120Q.pdf")
 
 
+def build_master_companion() -> None:
+    """Single all-in-one handbook to keep open while watching lectures, doing assignments & labs."""
+    parts = [
+        cover_page(
+            title="Master Study & Lab Companion",
+            subtitle="The Single Go-To Reference for Lectures, Weekly Assignments, Labs & Final Exam",
+            badge="NPTEL 106104182 — All-in-One Handbook",
+            contents_note="Combines complete lecture notes, 1-page rapid cheatsheets, runnable Python lab guides, 120 weekly PYQ drills with explanations, Master Complexity Matrix, Master Formula Sheet, and the 50-question timed Mock Exam — all in one structured PDF.",
+        )
+    ]
+
+    # Study Roadmap & How to Use While Watching Lectures
+    roadmap_rows = []
+    for i, (folder, label) in enumerate(WEEKS, 1):
+        lab_dir = WEEKS_DIR / folder / "labs"
+        py_files = ", ".join(f"<code>{p.name}</code>" for p in sorted(lab_dir.glob("*.py")))
+        roadmap_rows.append(
+            f"<tr><td><strong>Week {i}</strong></td><td>{html.escape(label.split(': ', 1)[1])}</td>"
+            f"<td>{py_files}</td><td>Notes &bull; Cheatsheet &bull; Lab &bull; 15 PYQs</td></tr>"
+        )
+
+    parts.append(f"""
+    <section class="toc">
+      <h1>How to Use This Companion &amp; Full Contents</h1>
+      <div class="companion-guide">
+        <strong>3-Step Lecture → Assignment → Lab Workflow</strong>
+        <ol style="margin:6px 0 2px 0;">
+          <li><strong>While watching a lecture:</strong> Keep that week's <em>Lecture Notes</em> open to follow architectures, diagrams, and worked numericals without pausing to copy formulas.</li>
+          <li><strong>Before/during the weekly assignment:</strong> Scan the blue <em>Rapid Cheatsheet Card</em> + red <em>High-Yield Exam Traps</em> box, then double-check every bound in <em>Appendix A (Complexity Matrix)</em> and <em>Appendix B (Formula Sheet)</em>.</li>
+          <li><strong>For hands-on intuition:</strong> Run the amber-boxed <em>Python Lab Guide</em> in your terminal to watch live traces (Sandpiper Volume, OpenFlow, LCR/HS, Chandy–Lamport, Paxos, Byzantine 3f+1, Bloom filter, Chord, MapReduce/PageRank).</li>
+        </ol>
+      </div>
+      <table class="toc-grid">
+        <thead>
+          <tr><th>Section</th><th>Module / Contents</th><th>Runnable Lab(s)</th><th>Included Inside</th></tr>
+        </thead>
+        <tbody>
+          {"".join(roadmap_rows)}
+          <tr><td><strong>Appendix A</strong></td><td>Master Complexity Matrix</td><td>—</td><td>All Msg / Time / State / Fault bounds</td></tr>
+          <tr><td><strong>Appendix B</strong></td><td>Master Formula Sheet</td><td>—</td><td>Every exam formula (Weeks 1–8)</td></tr>
+          <tr><td><strong>Appendix C</strong></td><td>50-Question Timed Mock Exam</td><td>—</td><td>90-min full paper + Answer Key</td></tr>
+        </tbody>
+      </table>
+      <div class="companion-guide" style="margin-top:14px; background:#fef2f2; border-color:#fca5a5;">
+        <strong style="color:#991b1b;">Top 6 Exam-Day Rules (Prof. Rajiv Misra Style)</strong>
+        <ul style="margin:6px 0 0 0;">
+          <li><strong>Statement 1 / Statement 2 traps:</strong> Watch subtle swaps (<em>full vs. para</em>, <em>namespaces vs. cgroups</em>, <em>Chubby/Paxos vs. ZooKeeper/ZAB</em>, <em>Lamport vs. Vector</em>, <em>orphan vs. in-transit</em>, <em>narrow vs. wide</em>).</li>
+          <li><strong>Strict vs. loose inequalities:</strong> Strong quorum = <code>R + W &gt; N</code> (strictly greater). Popek &amp; Goldberg = <code>Sensitive ⊆ Privileged</code>.</li>
+          <li><strong>Fault bounds:</strong> Crash sync = <code>f+1</code> | Paxos/Raft/ZAB = <code>2f+1</code> | Byzantine oral LSP = <code>3f+1</code> (<code>f+1</code> rounds) | Signed LSP = <code>f+2</code>.</li>
+          <li><strong>Exact mutex messages:</strong> Central = <code>3</code> | Lamport = <code>3(N-1)</code> | Ricart–Agrawala = <code>2(N-1)</code> | Maekawa = <code>3√N–5√N</code>.</li>
+          <li><strong>Normalized units:</strong> Always convert Sandpiper percentages to fractions in <code>[0, 1)</code> before plugging into <code>V</code>.</li>
+          <li><strong>Chord finger formula:</strong> <code>start = (n + 2^(i-1)) mod 2^m</code>, then take <strong>successor(start)</strong>!</li>
+        </ul>
+      </div>
+    </section>
+    """)
+
+    # All 8 Weeks — unified: Banner + Notes + Cheatsheet Card + Lab Guide Card + 15Q PYQ Drill
+    for i, (folder, label) in enumerate(WEEKS, 1):
+        wk_path = WEEKS_DIR / folder
+        notes_md = (wk_path / "notes.md").read_text(encoding="utf-8")
+        cs_md = (wk_path / "cheatsheet.md").read_text(encoding="utf-8")
+        lab_md = (wk_path / "labs" / "README.md").read_text(encoding="utf-8")
+        pyq_md = (wk_path / "pyq_drill.md").read_text(encoding="utf-8")
+
+        short_title = label.split(": ", 1)[1]
+        parts.append(f"""
+        <section class="chapter-break">
+          <div class="week-banner">
+            <div class="wk-tag">Part {i} of 8 &bull; Complete Week {i} Study Module</div>
+            <div class="wk-title">{html.escape(label)}</div>
+          </div>
+          {convert_markdown_with_math(notes_md)}
+          <div class="cheatsheet-card">
+            <div class="card-label">Quick Assignment Lookup &bull; Week {i} Cheatsheet ({html.escape(short_title)})</div>
+            {convert_markdown_with_math(cs_md)}
+          </div>
+          <div class="lab-card">
+            <div class="card-label">Hands-On Lab Walkthrough &bull; Week {i} Simulator</div>
+            {convert_markdown_with_math(lab_md)}
+          </div>
+        </section>
+        <section class="chapter-break">
+          <div class="week-banner" style="background: linear-gradient(120deg, #166534 0%, #15803d 100%);">
+            <div class="wk-tag" style="color:#bbf7d0;">Week {i} Practice &bull; Assignment &amp; PYQ Drill</div>
+            <div class="wk-title">{html.escape(short_title)} — 15 Questions</div>
+          </div>
+          {convert_markdown_with_math(pyq_md)}
+        </section>
+        """)
+
+    # Appendix A: Master Complexity Matrix
+    comp_md = (PYQ_DIR / "master_complexity_matrix.md").read_text(encoding="utf-8")
+    parts.append(f"""
+    <section class="chapter-break">
+      <div class="week-banner">
+        <div class="wk-tag">Appendix A &bull; Assignment &amp; Exam Lookup</div>
+        <div class="wk-title">Master Complexity Matrix</div>
+      </div>
+      {convert_markdown_with_math(comp_md)}
+    </section>
+    """)
+
+    # Appendix B: Master Formula Sheet
+    form_md = (PYQ_DIR / "master_formula_sheet.md").read_text(encoding="utf-8")
+    parts.append(f"""
+    <section class="chapter-break">
+      <div class="week-banner">
+        <div class="wk-tag">Appendix B &bull; Numerical Quick-Reference</div>
+        <div class="wk-title">Master Formula Sheet</div>
+      </div>
+      {convert_markdown_with_math(form_md)}
+    </section>
+    """)
+
+    # Appendix C: 50-Question Mock Exam
+    mock_md = (PYQ_DIR / "mock_exam_50q.md").read_text(encoding="utf-8")
+    parts.append(f"""
+    <section class="chapter-break">
+      <div class="week-banner" style="background: linear-gradient(120deg, #7c2d12 0%, #b45309 100%);">
+        <div class="wk-tag" style="color:#fde68a;">Appendix C &bull; Full Syllabus Simulation</div>
+        <div class="wk-title">50-Question Timed NPTEL Mock Exam</div>
+      </div>
+      {convert_markdown_with_math(mock_md)}
+    </section>
+    """)
+
+    render_pdf(
+        wrap_doc("CCDS 106104182 Master Study & Lab Companion", "\n".join(parts)),
+        BOOK_DIR / "CCDS_106104182_Master_Companion.pdf",
+    )
+
+
 def main() -> None:
     BOOK_DIR.mkdir(parents=True, exist_ok=True)
     build_main_book()
     build_cheatsheets()
     build_mock_exam()
     build_pyq_bank()
+    build_master_companion()
 
 
 if __name__ == "__main__":
