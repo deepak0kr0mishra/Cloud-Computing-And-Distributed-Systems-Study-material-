@@ -209,30 +209,120 @@
     document.getElementById('sidebarBackdrop').classList.remove('open');
   }
 
+  // ---------- Bespoke Vector Graphics ----------
+  const WEEK_GLYPHS = {
+    week01: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 24 9 14 14 4 9 14 4Z" fill="currentColor" fill-opacity="0.14"/><path d="M4 14 14 19 24 14"/><path d="M4 19 14 24 24 19"/></svg>`,
+    week02: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="6" rx="1.5" fill="currentColor" fill-opacity="0.14"/><rect x="18" y="4" width="7" height="6" rx="1.5"/><rect x="10.5" y="18" width="7" height="6" rx="1.5" fill="currentColor" fill-opacity="0.14"/><path d="M6.5 10v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/><path d="M14 15v3"/></svg>`,
+    week03: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="9" stroke-dasharray="3 3"/><circle cx="14" cy="5" r="3" fill="currentColor"/><circle cx="22" cy="18" r="2.5" fill="var(--surface)"/><circle cx="6" cy="18" r="2.5" fill="var(--surface)"/></svg>`,
+    week04: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h20M4 14h20M4 20h20" opacity="0.45"/><circle cx="8" cy="8" r="2" fill="currentColor"/><circle cx="15" cy="14" r="2" fill="currentColor"/><circle cx="21" cy="20" r="2" fill="currentColor"/><path d="M9.5 9.2 13.5 12.8M16.5 15.2 19.5 18.8"/></svg>`,
+    week05: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 24 21H4L14 4Z" fill="currentColor" fill-opacity="0.12"/><circle cx="14" cy="14" r="2.2" fill="currentColor"/><circle cx="14" cy="4.5" r="1.5" fill="currentColor"/><circle cx="4.5" cy="21" r="1.5" fill="currentColor"/><circle cx="23.5" cy="21" r="1.5" fill="currentColor"/></svg>`,
+    week06: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="14" cy="7" rx="8.5" ry="3.2" fill="currentColor" fill-opacity="0.14"/><path d="M5.5 7v7c0 1.8 3.8 3.2 8.5 3.2s8.5-1.4 8.5-3.2V7"/><path d="M5.5 14v7c0 1.8 3.8 3.2 8.5 3.2s8.5-1.4 8.5-3.2v-7"/></svg>`,
+    week07: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="9.5"/><path d="M14 4.5C19 9 19 19 14 23.5" opacity="0.55"/><path d="M5.2 10.5Q14 14 22.8 10.5"/><circle cx="14" cy="4.5" r="2" fill="currentColor"/><circle cx="22.8" cy="10.5" r="2" fill="var(--surface)"/><circle cx="5.2" cy="10.5" r="2" fill="var(--surface)"/><circle cx="14" cy="23.5" r="2" fill="currentColor"/></svg>`,
+    week08: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="5" rx="1.2" fill="currentColor" fill-opacity="0.14"/><rect x="3" y="18" width="6" height="5" rx="1.2" fill="currentColor" fill-opacity="0.14"/><rect x="19" y="11.5" width="6" height="5" rx="1.2" fill="currentColor"/><path d="M9 7.5h3.5a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2H19"/><path d="M9 20.5h3.5a2 2 0 0 0 2-2v-3"/></svg>`,
+  };
+
+  const HERO_CONSTELLATION_SVG = `
+    <svg class="hero-svg" viewBox="0 0 360 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="edgeGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#7b93ff" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.4"/>
+        </linearGradient>
+        <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#4f6dff" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#4f6dff" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Soft glow -->
+      <circle cx="180" cy="125" r="95" fill="url(#coreGlow)"/>
+
+      <!-- Orbit rings (DHT / Consensus) -->
+      <circle cx="180" cy="125" r="88" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 6"/>
+      <ellipse cx="180" cy="125" rx="126" ry="52" stroke="rgba(123,147,255,0.28)" transform="rotate(-14 180 125)"/>
+      <ellipse cx="180" cy="125" rx="126" ry="52" stroke="rgba(45,212,191,0.22)" transform="rotate(22 180 125)"/>
+
+      <!-- Connecting mesh edges -->
+      <path d="M92 78 L180 125 L268 74 M92 174 L180 125 L266 176 M180 37 L180 125 L180 213" stroke="url(#edgeGrad)" stroke-width="1.4" stroke-opacity="0.75"/>
+      <path d="M92 78 L180 37 L268 74 L266 176 L180 213 L92 174 Z" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
+
+      <!-- Outer distributed nodes -->
+      <g>
+        <circle cx="180" cy="37" r="14" fill="#171e36" stroke="#7b93ff" stroke-width="1.5"/>
+        <circle cx="180" cy="37" r="4.5" fill="#7b93ff"/>
+        <circle cx="268" cy="74" r="12" fill="#171e36" stroke="#2dd4bf" stroke-width="1.5"/>
+        <circle cx="268" cy="74" r="4" fill="#2dd4bf"/>
+        <circle cx="266" cy="176" r="12" fill="#171e36" stroke="#7b93ff" stroke-width="1.5"/>
+        <circle cx="266" cy="176" r="3.8" fill="#c2ceff"/>
+        <circle cx="180" cy="213" r="13" fill="#171e36" stroke="#2dd4bf" stroke-width="1.5"/>
+        <circle cx="180" cy="213" r="4" fill="#2dd4bf"/>
+        <circle cx="92" cy="174" r="12" fill="#171e36" stroke="#7b93ff" stroke-width="1.5"/>
+        <circle cx="92" cy="174" r="3.8" fill="#c2ceff"/>
+        <circle cx="92" cy="78" r="12" fill="#171e36" stroke="#fbbf24" stroke-width="1.5"/>
+        <circle cx="92" cy="78" r="4" fill="#fbbf24"/>
+      </g>
+
+      <!-- Subtle pulse halos -->
+      <circle class="svg-pulse" cx="180" cy="125" r="34" stroke="#7b93ff" stroke-width="1.2" stroke-opacity="0.6"/>
+      <circle class="svg-pulse svg-pulse-delay" cx="180" cy="125" r="48" stroke="#2dd4bf" stroke-width="1" stroke-opacity="0.35"/>
+
+      <!-- Center Leader / Quorum Core -->
+      <rect x="150" y="95" width="60" height="60" rx="16" fill="#2b4eff" stroke="#99abff" stroke-width="1.6"/>
+      <path d="M180 109 L197 117.5 L180 126 L163 117.5 Z" fill="#fff" fill-opacity="0.95"/>
+      <path d="M163 125.5 L180 134 L197 125.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+      <path d="M163 132.5 L180 141 L197 132.5" stroke="#a5f3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+
+      <!-- Tiny mono coordinate labels -->
+      <text x="180" y="18" text-anchor="middle" fill="#9fb0d8" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.08em">CONSENSUS · PAXOS</text>
+      <text x="180" y="242" text-anchor="middle" fill="#9fb0d8" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.08em">CHORD DHT · N = 2ᵐ</text>
+    </svg>
+  `;
+
+  function radialGaugeSvg(pct) {
+    const r = 20;
+    const c = 2 * Math.PI * r;
+    const offset = c - (pct / 100) * c;
+    return `
+      <svg class="radial-gauge" viewBox="0 0 52 52" aria-hidden="true">
+        <circle cx="26" cy="26" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="5"/>
+        <circle cx="26" cy="26" r="${r}" fill="none" stroke="var(--accent)" stroke-width="5"
+          stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+          transform="rotate(-90 26 26)"/>
+      </svg>
+    `;
+  }
+
   // ---------- Views ----------
   function renderDashboard() {
     const stats = computeStats();
     setBreadcrumb('Dashboard');
 
     const continueHref = state.lastRoute && state.lastRoute !== '#/' ? state.lastRoute : '#/week/week01/notes';
-    const continueLabel = state.lastRoute && state.lastRoute !== '#/' ? 'Continue studying' : 'Start Week 01';
+    const continueLabel = state.lastRoute && state.lastRoute !== '#/' ? 'Continue studying →' : 'Start Week 01 →';
 
     let weekCards = '';
     for (const w of DATA.weeks) {
       const c = getWeekCheck(w.id);
+      const doneCnt = [c.notes, c.cheatsheet, c.quiz, c.lab].filter(Boolean).length;
+      const pct = Math.round((doneCnt / 4) * 100);
       const answered = w.questions.filter(q => state.quizAnswers[q.id]).length;
       const correct = w.questions.filter(q => state.quizAnswers[q.id] === q.answer).length;
       const quizBadge = answered ? `${correct}/${answered}` : `${w.questions.length}Q`;
+      const glyph = WEEK_GLYPHS[w.id] || WEEK_GLYPHS.week01;
 
       weekCards += `
         <div class="week-card">
-          <div class="week-card-top">
-            <div>
-              <div class="week-num-label">WEEK ${w.num}</div>
+          <div class="week-card-head">
+            <div class="week-glyph" aria-hidden="true">${glyph}</div>
+            <div class="week-card-title-wrap">
+              <div class="week-meta-row">
+                <span class="week-num-label">WEEK ${w.num}</span>
+                <span class="tag ${correct === w.questions.length && answered ? 'tag-success' : ''}">${quizBadge}</span>
+              </div>
               <h3>${esc(w.title)}</h3>
             </div>
-            <span class="tag ${correct === w.questions.length && answered ? 'tag-success' : ''}">${quizBadge}</span>
           </div>
+          <div class="week-card-bar"><span style="width:${pct}%"></span></div>
           <div class="week-links">
             <a class="week-link" href="#/week/${w.id}/notes">Notes · ${w.notes.readMins}m</a>
             <a class="week-link" href="#/week/${w.id}/cheatsheet">Cheatsheet</a>
@@ -251,43 +341,57 @@
 
     const app = document.getElementById('app');
     app.innerHTML = `
-      <section class="hero">
-        <div class="hero-eyebrow">${esc(DATA.meta.courseCode)} · ${esc(DATA.meta.institution)}</div>
-        <h1>${esc(DATA.meta.courseTitle)}</h1>
-        <p>Everything in one calm workspace: all 8 weeks of notes, rapid cheatsheets, ${DATA.meta.totalPyqs} interactive PYQs, and a timed ${DATA.meta.totalMock}-question mock exam.</p>
-        <div class="hero-actions">
-          <a href="${continueHref}" class="btn btn-primary">${continueLabel}</a>
-          <a href="#/mock" class="btn btn-secondary">Take 50Q Mock Exam</a>
-          <a href="#/ref/formulas" class="btn btn-secondary">Formula Sheet</a>
+      <section class="hero-banner">
+        <div class="hero-copy">
+          <div class="hero-pill"><span class="live-dot"></span> ${esc(DATA.meta.courseCode)} · ${esc(DATA.meta.institution)}</div>
+          <h1>${esc(DATA.meta.courseTitle)}</h1>
+          <p>A crisp, distraction-free studio with all 8 weeks of deep notes, rapid cheatsheets, ${DATA.meta.totalPyqs} interactive PYQs, and a timed ${DATA.meta.totalMock}-question mock exam.</p>
+          <div class="hero-actions">
+            <a href="${continueHref}" class="btn btn-hero-light">${continueLabel}</a>
+            <a href="#/mock" class="btn btn-hero-ghost">50Q Mock Exam</a>
+            <a href="#/ref/formulas" class="btn btn-hero-ghost">Formula Sheet</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          ${HERO_CONSTELLATION_SVG}
         </div>
       </section>
 
       <section class="stats-grid">
         <div class="stat-card">
-          <div class="stat-label">Course Progress</div>
-          <div class="stat-value">${stats.pct}%</div>
-          <div class="stat-sub">${stats.doneChecks} of ${stats.totalChecks} milestones</div>
+          <div>
+            <div class="stat-label">Course Mastery</div>
+            <div class="stat-value" id="dashMasteryVal">${stats.pct}%</div>
+            <div class="stat-sub" id="dashMasterySub">${stats.doneChecks} of ${stats.totalChecks} milestones</div>
+          </div>
+          <div id="dashMasteryGauge">${radialGaugeSvg(stats.pct)}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">PYQ Accuracy</div>
-          <div class="stat-value">${stats.pyqAnswered ? stats.pyqAcc + '%' : '—'}</div>
-          <div class="stat-sub">${stats.pyqCorrect}/${stats.pyqAnswered} right (${stats.pyqTotal} total)</div>
+          <div>
+            <div class="stat-label">PYQ Accuracy</div>
+            <div class="stat-value">${stats.pyqAnswered ? stats.pyqAcc + '%' : '—'}</div>
+            <div class="stat-sub">${stats.pyqCorrect}/${stats.pyqAnswered} right (${stats.pyqTotal} total)</div>
+          </div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Best Mock Score</div>
-          <div class="stat-value">${stats.bestMock !== null ? stats.bestMock + '/100' : '—'}</div>
-          <div class="stat-sub">${state.mockHistory.length} attempt${state.mockHistory.length === 1 ? '' : 's'}</div>
+          <div>
+            <div class="stat-label">Best Mock Score</div>
+            <div class="stat-value">${stats.bestMock !== null ? stats.bestMock + '/100' : '—'}</div>
+            <div class="stat-sub">${state.mockHistory.length} attempt${state.mockHistory.length === 1 ? '' : 's'}</div>
+          </div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Weak Spots</div>
-          <div class="stat-value">${stats.missedCount + stats.bookmarkedCount}</div>
-          <div class="stat-sub">${stats.missedCount} missed · ${stats.bookmarkedCount} starred</div>
+          <div>
+            <div class="stat-label">Weak Spots</div>
+            <div class="stat-value">${stats.missedCount + stats.bookmarkedCount}</div>
+            <div class="stat-sub">${stats.missedCount} missed · ${stats.bookmarkedCount} starred</div>
+          </div>
         </div>
       </section>
 
       <div class="section-header">
         <h2>8-Week Modules</h2>
-        <span class="muted small">Check off items as you go</span>
+        <span class="muted small">Track every milestone as you study</span>
       </div>
       <section class="week-grid">${weekCards}</section>
 
@@ -296,14 +400,23 @@
       </div>
       <section class="quick-refs">
         <a href="#/ref/start_here" class="ref-card">
+          <div class="ref-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          </div>
           <strong>Start Here Roadmap</strong>
           <span>Plain-English step-by-step study order for all 8 weeks.</span>
         </a>
         <a href="#/ref/formulas" class="ref-card">
+          <div class="ref-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l7 8-7 8h12"/></svg>
+          </div>
           <strong>Master Formula Sheet</strong>
           <span>Quorum math, Sandpiper, Cristian, Chord, and availability formulas.</span>
         </a>
         <a href="#/ref/complexity" class="ref-card">
+          <div class="ref-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+          </div>
           <strong>Master Complexity Matrix</strong>
           <span>Exact message, time, space, and fault bounds side by side.</span>
         </a>
@@ -312,14 +425,20 @@
 
     app.querySelectorAll('.week-checks input[type="checkbox"]').forEach(cb => {
       cb.addEventListener('change', (e) => {
+        const card = e.target.closest('.week-card');
         const wid = e.target.closest('.week-checks').dataset.week;
         const key = e.target.dataset.check;
-        getWeekCheck(wid)[key] = e.target.checked;
+        const checks = getWeekCheck(wid);
+        checks[key] = e.target.checked;
         saveState();
         renderSidebar('#/');
+        const doneCnt = [checks.notes, checks.cheatsheet, checks.quiz, checks.lab].filter(Boolean).length;
+        const barSpan = card.querySelector('.week-card-bar > span');
+        if (barSpan) barSpan.style.width = `${Math.round((doneCnt / 4) * 100)}%`;
         const s = computeStats();
-        app.querySelector('.stats-grid .stat-card:first-child .stat-value').textContent = `${s.pct}%`;
-        app.querySelector('.stats-grid .stat-card:first-child .stat-sub').textContent = `${s.doneChecks} of ${s.totalChecks} milestones`;
+        document.getElementById('dashMasteryVal').textContent = `${s.pct}%`;
+        document.getElementById('dashMasterySub').textContent = `${s.doneChecks} of ${s.totalChecks} milestones`;
+        document.getElementById('dashMasteryGauge').innerHTML = radialGaugeSvg(s.pct);
       });
     });
   }
