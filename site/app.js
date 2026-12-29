@@ -1160,14 +1160,27 @@
     updatePomoUI();
   }
 
-  // ---------- Event Wiring ----------
-  document.getElementById('themeToggleBtn').addEventListener('click', () => {
+  // ---------- Theme Toggle ----------
+  function syncThemeUI() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const label = document.getElementById('themePillLabel');
+    if (label) label.textContent = isDark ? 'Light' : 'Dark';
+  }
+
+  function toggleTheme() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const next = isDark ? 'light' : 'dark';
     if (next === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     else document.documentElement.removeAttribute('data-theme');
     try { localStorage.setItem('ccds_theme', next); } catch (e) {}
-  });
+    syncThemeUI();
+  }
+
+  // ---------- Event Wiring ----------
+  document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+  const topbarThemeBtn = document.getElementById('topbarThemeBtn');
+  if (topbarThemeBtn) topbarThemeBtn.addEventListener('click', toggleTheme);
+  syncThemeUI();
 
   document.getElementById('openSidebarBtn').addEventListener('click', () => {
     document.getElementById('sidebar').classList.add('open');

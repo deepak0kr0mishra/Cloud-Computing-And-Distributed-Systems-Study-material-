@@ -452,6 +452,28 @@ kbd {
   box-shadow: 0 0 0 3px var(--success-soft);
 }
 
+.theme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 35px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 550;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.theme-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .content {
   width: 100%;
   max-width: 1140px;
@@ -1515,6 +1537,7 @@ kbd {
   .week-grid { grid-template-columns: 1fr; }
   .topbar { padding: 0 12px; }
   .search-trigger-text, .search-trigger kbd { display: none; }
+  .theme-pill-label { display: none; }
   .hero-banner h1 { font-size: 27px; }
 }
 
